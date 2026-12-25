@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "realsoftop",
+  "version": "${version}",
+  "name": "RealSoftOP",
+  "description": "RealSoftOP cheat client",
+  "authors": ["baby"],
+  "environment": "client",
+  "entrypoints": { "client": ["com.realsoft.op.RealSoftClient"] },
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "~1.20.1",
+    "fabric-api": "*"
+  }
+}
