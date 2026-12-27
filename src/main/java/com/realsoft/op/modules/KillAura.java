@@ -9,12 +9,23 @@ import net.minecraft.util.math.Vec3d;
 
 public class KillAura extends Module {
     public KillAura() { super("KillAura"); }
+
     public float range = 3.5f;
     public float fov = 60.0f;
     public boolean onlyPlayers = true;
-    public int delayTicks = 1; // 1 тик = ~20 ударов в секунду; на 1.8-сервере это норм
+
+    // true = 1.8 (без кулдауна), false = 1.20.1 (с кулдауном)
+    public boolean pvp18 = true;
 
     private int tick = 0;
+
+    public void togglePvp() {
+        pvp18 = !pvp18;
+    }
+
+    public String pvpLabel() {
+        return pvp18 ? "1.8" : "1.20.1";
+    }
 
     @Override
     public void onTick() {
@@ -22,9 +33,13 @@ public class KillAura extends Module {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null || mc.world == null || mc.interactionManager == null) return;
 
-        tick++;
-        if (tick < delayTicks) return;
-        tick = 0;
+        if (pvp18) {
+            tick++;
+            if (tick < 1) return;
+            tick = 0;
+        } else {
+            if (mc.player.getAttackCooldownProgress(0.0f) < 0.95f) return;
+        }
 
         LivingEntity target = null;
         double best = range * range;
@@ -51,5 +66,9 @@ public class KillAura extends Module {
 
         mc.player.swingHand(Hand.MAIN_HAND);
         mc.interactionManager.attackEntity(mc.player, target);
+
+        if (!pvp18) {
+            mc.player.resetLastAttackedTicks();
+        }
     }
 }
