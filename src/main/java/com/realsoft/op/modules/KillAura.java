@@ -9,28 +9,32 @@ import net.minecraft.util.math.Vec3d;
 
 public class KillAura extends Module {
     public KillAura() { super("KillAura"); }
-    public float range = 4.0f;
-    public float fov = 45.0f; // угол в градусах, в пределах которого цель считается "под прицелом"
-    public int delayTicks = 2;
+    public float range = 3.5f;
+    public float fov = 60.0f;
+    public boolean onlyPlayers = true;
+    public int delayTicks = 1; // 1 тик = ~20 ударов в секунду; на 1.8-сервере это норм
+
     private int tick = 0;
 
     @Override
     public void onTick() {
         if (!enabled) return;
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.player == null || mc.world == null) return;
+        if (mc.player == null || mc.world == null || mc.interactionManager == null) return;
+
         tick++;
         if (tick < delayTicks) return;
         tick = 0;
 
         LivingEntity target = null;
         double best = range * range;
-
         Vec3d eye = mc.player.getEyePos();
-        Vec3d look = mc.player.getRotationVec(1.0f); // направление взгляда
+        Vec3d look = mc.player.getRotationVec(1.0f);
 
-        for (LivingEntity e : mc.world.getEntitiesByClass(LivingEntity.class, mc.player.getBoundingBox().expand(range), x -> x != mc.player && x.isAlive())) {
-            if (!(e instanceof PlayerEntity)) continue; // только игроки
+        for (LivingEntity e : mc.world.getEntitiesByClass(LivingEntity.class,
+                mc.player.getBoundingBox().expand(range),
+                x -> x != mc.player && x.isAlive())) {
+            if (onlyPlayers && !(e instanceof PlayerEntity)) continue;
             double d = mc.player.squaredDistanceTo(e);
             if (d >= best) continue;
 
@@ -44,7 +48,8 @@ public class KillAura extends Module {
         }
 
         if (target == null) return;
+
         mc.player.swingHand(Hand.MAIN_HAND);
-        if (mc.interactionManager != null) mc.interactionManager.attackEntity(mc.player, target);
+        mc.interactionManager.attackEntity(mc.player, target);
     }
 }
