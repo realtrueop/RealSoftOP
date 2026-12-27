@@ -22,9 +22,9 @@ public class ClickGUI extends Screen {
     @Override
     protected void init() {
         toggles.clear();
-        toggles.add(new Toggle("AimBot", RealSoftClient.aimBot, 0xFF55DDFF));   // голубой
-        toggles.add(new Toggle("Scaffold", RealSoftClient.scaffold, 0xFFFFDD55)); // жёлтый
-        toggles.add(new Toggle("KillAura", RealSoftClient.killAura, 0xFFFF4444)); // красный
+        toggles.add(new Toggle("AimBot", RealSoftClient.aimBot, 0xFF55DDFF));
+        toggles.add(new Toggle("Scaffold", RealSoftClient.scaffold, 0xFFFFDD55));
+        toggles.add(new Toggle("KillAura", RealSoftClient.killAura, 0xFFFF4444));
     }
 
     @Override
@@ -34,7 +34,6 @@ public class ClickGUI extends Screen {
         int x = winX, y = winY, w = 140, h = 20;
         ctx.fill(x - 6, y - 26, x + w + 62, y + toggles.size() * h + 6, 0xCC000000);
 
-        // Радужный заголовок
         int titleColor = rainbow(System.currentTimeMillis());
         ctx.drawText(textRenderer, RealSoftClient.NAME, x, y - 20, titleColor, true);
 
@@ -67,7 +66,6 @@ public class ClickGUI extends Screen {
     public boolean mouseClicked(double mx, double my, int button) {
         int x = winX, y = winY, w = 140, h = 20;
 
-        // Заголовок — зона перетаскивания
         if (mx >= x - 6 && mx <= x + w + 62 && my >= y - 26 && my <= y - 4) {
             dragging = true;
             dragOffX = (int) mx - winX;
