@@ -13,8 +13,6 @@ public class KillAura extends Module {
     public float range = 3.5f;
     public float fov = 60.0f;
     public boolean onlyPlayers = true;
-
-    // true = 1.8 (без кулдауна), false = 1.20.1 (с кулдауном)
     public boolean pvp18 = true;
 
     private int tick = 0;
@@ -33,13 +31,11 @@ public class KillAura extends Module {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null || mc.world == null || mc.interactionManager == null) return;
 
-        if (pvp18) {
-            tick++;
-            if (tick < 1) return;
-            tick = 0;
-        } else {
-            if (mc.player.getAttackCooldownProgress(0.0f) < 0.95f) return;
-        }
+        tick++;
+
+        int needed = pvp18 ? 1 : 12;
+        if (tick < needed) return;
+        tick = 0;
 
         LivingEntity target = null;
         double best = range * range;
@@ -66,9 +62,5 @@ public class KillAura extends Module {
 
         mc.player.swingHand(Hand.MAIN_HAND);
         mc.interactionManager.attackEntity(mc.player, target);
-
-        if (!pvp18) {
-            mc.player.resetLastAttackedTicks();
-        }
     }
 }
